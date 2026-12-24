@@ -80,28 +80,7 @@ export function SidebarDragBoundary(props: {
   label: string;
   visible: boolean;
   isDropTarget: boolean;
-  /** A foldable header that takes the boundary's place between drags. */
-  fold?: { count: number; expanded: boolean; onToggle: () => void } | undefined;
 }) {
-  if (props.fold && !props.visible) {
-    return (
-      <SortableSidebarMarker
-        marker={props.marker}
-        data-testid={`sidebar-${props.marker}`}
-        className="relative mx-0.5 h-8"
-      >
-        <CollapsibleSectionHeader
-          data-sidebar-row="shelf:active"
-          onClick={props.fold.onToggle}
-          expanded={props.fold.expanded}
-          data-testid="sidebar-active-shelf-toggle"
-          accessory={<span className="font-normal tabular-nums">{props.fold.count}</span>}
-        >
-          {props.label}
-        </CollapsibleSectionHeader>
-      </SortableSidebarMarker>
-    );
-  }
   return (
     <SortableSidebarMarker
       marker={props.marker}

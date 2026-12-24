@@ -5,19 +5,9 @@ import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { useStableCallback } from "../../hooks/useStableCallback";
 
 const FOLD_SECTIONS_SHORTCUT = parseKeybindingShortcut("mod+alt+s")!;
-const ACTIVE_SECTION_EXPANDED_KEY = "t3code:sidebar:active-expanded";
 const REOPEN_SECTIONS_KEY = "t3code:sidebar:reopen-sections";
 const SectionNames = Schema.Array(Schema.String);
 const NO_SECTION_NAMES: readonly string[] = [];
-
-export function useActiveSectionExpanded() {
-  const [expanded, setExpanded] = useLocalStorage(
-    ACTIVE_SECTION_EXPANDED_KEY,
-    true,
-    Schema.Boolean,
-  );
-  return { expanded, toggle: () => setExpanded((value) => !value) };
-}
 
 interface FoldableSection {
   readonly name: string;
@@ -27,7 +17,10 @@ interface FoldableSection {
   readonly toggle: () => void;
 }
 
-/** Folds every section on one shortcut, and reopens the ones that were open on the next press. */
+/**
+ * Folds the given sections on one shortcut, and reopens the ones that were open on the next press.
+ * Active is never one of them: it always stays open.
+ */
 export function useFoldSectionsShortcut(sections: readonly FoldableSection[]) {
   const [reopenNames, setReopenNames] = useLocalStorage(
     REOPEN_SECTIONS_KEY,

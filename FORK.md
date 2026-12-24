@@ -8,12 +8,11 @@ at `apps/web/dist`. The app, its server and T3 Connect stay official and update 
 
 ## What it changes
 
-- `Cmd+Option+S` folds every sidebar section (Active, Working, Snoozed, Settled). Pressing it again
-  reopens the ones that were open. The open thread and pinned threads stay listed.
-- Active has a header that folds on click, like the other sections.
+- `Cmd+Option+S` folds Working, Snoozed and Settled. Pressing it again reopens the ones that were
+  open. Active always stays open: Juan asked for the shortcut never to touch it.
 
-The code is in `apps/web/src/components/sidebar/useSidebarSectionFolding.ts`, with small edits in
-`Sidebar.tsx` and `sidebar/SidebarListMarkers.tsx`. `Sidebar.folding.browser.test.tsx` proves it works.
+The code is in `apps/web/src/components/sidebar/useSidebarSectionFolding.ts`, called once from
+`Sidebar.tsx`. `Sidebar.folding.browser.test.tsx` proves it works.
 
 ## Updating
 
@@ -24,6 +23,6 @@ version, tests, rebuilds and pushes. Work on `main`; never push to `upstream`.
   else. Commit the merge and run the script again.
 - **Shortcut taken:** if upstream's defaults in `packages/shared/src/keybindings.ts` start to use
   `mod+alt+s`, pick a free one and tell Juan.
-- **Built in upstream:** if T3 Code gets its own way to fold every section, tell Juan. The fork may no
+- **Built in upstream:** if T3 Code gets its own way to fold these sections, tell Juan. The fork may no
   longer be needed.
 - **Something looks broken:** **View → Restore Bundled Frontend** returns to the official interface.

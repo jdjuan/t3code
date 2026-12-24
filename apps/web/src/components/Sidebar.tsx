@@ -303,10 +303,7 @@ import {
   SidebarSectionHeader,
   SidebarSectionPlaceholder,
 } from "./sidebar/SidebarListMarkers";
-import {
-  useActiveSectionExpanded,
-  useFoldSectionsShortcut,
-} from "./sidebar/useSidebarSectionFolding";
+import { useFoldSectionsShortcut } from "./sidebar/useSidebarSectionFolding";
 
 declare module "@tanstack/react-router" {
   interface HistoryState {
@@ -1512,18 +1509,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       scopedProjectGroups.length > 0 || (group.pinned && !group.archived),
   });
 
-  const activeFold = useActiveSectionExpanded();
-  // Project folders fold on their own, so Active has no header there.
-  const activeFolded = projectFolders === null && !activeFold.expanded;
-  const listedActiveCount = activeFolded
-    ? Number(activeThreads.some((thread) => threadShellKey(thread) === routeRowThreadKey))
-    : activeThreads.length;
   useFoldSectionsShortcut([
-    {
-      name: "active",
-      listed: projectFolders === null && activeThreads.length > 0,
-      ...activeFold,
-    },
     {
       name: "working",
       listed: workingThreads.length > 0,
@@ -1549,17 +1535,13 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     useSidebarOutlines({
       sections: [
         ["pinned", pinnedThreads],
-        ["active", projectFolders === null && !activeFolded ? activeThreads : []],
+        ["active", projectFolders === null ? activeThreads : []],
         ["working", workingShelfExpanded ? visibleWorkingThreads : []],
         ["snoozed", snoozedShelfExpanded ? visibleSnoozedThreads : []],
         ["settled", settledShelfExpanded ? renderedSettledThreads : []],
       ],
       routeKey: routeRowThreadKey,
-      threadKeys: activeFolded
-        ? allOrderedThreadKeys.filter(
-            (key) => key === routeRowThreadKey || sectionByThreadKey.get(key) !== "active",
-          )
-        : allOrderedThreadKeys,
+      threadKeys: allOrderedThreadKeys,
       settledThreads,
       loadedThreads: threads,
     });
@@ -2456,7 +2438,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           36 * scale
         : 0;
     const hints =
-      Number(listedActiveCount === 0 || (activeSection === "active" && listedActiveCount === 1)) +
+      Number(
+        activeThreads.length === 0 || (activeSection === "active" && activeThreads.length === 1),
+      ) +
       Number(
         renderedSettledThreads.length === 0 ||
           (activeSection === "settled" && renderedSettledThreads.length === 1),
@@ -2554,11 +2538,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     const pinnedRows = rowsOf(pinnedThreads, "pinned");
     items.push(...pinnedRows);
     items.push({ kind: "marker", marker: "pinned-divider" });
-    const activeRows = rowsOf(activeThreads, "active").map((item) =>
-      activeFolded && item.kind === "thread" && item.key !== routeRowThreadKey
-        ? { ...item, hidden: true as const }
-        : item,
-    );
+    const activeRows = rowsOf(activeThreads, "active");
     items.push({ kind: "marker", marker: "active-placeholder" });
     items.push(...activeRows);
     if (workingThreads.length > 0) {
@@ -2583,8 +2563,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         : item.section +
           ":" +
           item.key +
-          (item.kind === "thread"
-            ? (item.group ? ":" + item.group : "") + (item.hidden ? ":hidden" : "")
+          (item.kind === "thread" && item.group
+            ? ":" + item.group + (item.hidden ? ":hidden" : "")
             : item.kind === "group" && item.collapsed
               ? ":collapsed"
               : ""),
@@ -2623,7 +2603,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   // Cache on both fields so layout-key changes trigger the effect even when animate is unchanged.
   const listMotionPass = { layoutKey: listMotionLayoutKey, animate: listMotionAnimate };
   const shelfLayoutKey = [
-    activeFolded,
     workingShelfExpanded,
     snoozedShelfExpanded,
     settledShelfExpanded,
@@ -4405,15 +4384,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                               label={gt({ context: "sidebar section" })`Active`}
                               visible={from !== null}
                               isDropTarget={dragTargetSection === "active"}
-                              fold={
-                                projectFolders === null && activeThreads.length > 0
-                                  ? {
-                                      count: activeThreads.length,
-                                      expanded: activeFold.expanded,
-                                      onToggle: activeFold.toggle,
-                                    }
-                                  : undefined
-                              }
                             />,
                           );
                           break;
@@ -4425,9 +4395,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                               label={gt({ context: "sidebar section" })`Active`}
                               showHint={
                                 from !== null &&
-                                (listedActiveCount === 0 ||
+                                (activeThreads.length === 0 ||
                                   (from === "active" &&
-                                    listedActiveCount === 1 &&
+                                    activeThreads.length === 1 &&
                                     dragTargetSection !== null &&
                                     dragTargetSection !== "active"))
                               }
