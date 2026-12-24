@@ -18,7 +18,7 @@ fi
 
 git fetch --quiet origin main
 git merge --quiet --ff-only origin/main 2>/dev/null || true
-git fetch --quiet upstream "refs/tags/$tag:refs/tags/$tag" || {
+git fetch --quiet upstream "refs/tags/${tag}:refs/tags/${tag}" || {
   echo "STOP: upstream has no release tag $tag. The installed app may be a preview build."
   exit 1
 }
